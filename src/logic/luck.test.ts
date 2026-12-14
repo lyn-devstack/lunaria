@@ -5,16 +5,18 @@ import { clashes } from '../data/harmony'
 import { LUCKY } from '../data/luck'
 import { seasonPalette } from '../data/seasons'
 import type { SeasonId } from '../types'
-import { luckyColor } from './luck'
-import { recommend } from './recommend'
-import { controllerOf } from './relations'
-import { dayVariant, addDays, startOfDay } from './week'
+import { dayLook } from './luck'
+import { addDays, dayVariant, startOfDay } from './week'
 
 const SEASONS: (SeasonId | undefined)[] = [undefined, 'otono-profundo']
 const start = startOfDay(new Date(2026, 11, 14)) // lunes
 const days = Array.from({ length: 28 }, (_, i) => addDays(start, i))
-const lookFor = (U: (typeof ELEMENTS)[number], date: Date, season?: SeasonId) =>
-  recommend(U, DAYS[date.getDay()].element, dayVariant(date), season)
+
+const variantOf = (date: Date) => dayVariant(date)
+const luckyColor = (day: (typeof DAYS)[number], U: (typeof ELEMENTS)[number], season?: SeasonId, date = start) =>
+  dayLook(day, U, variantOf(date), season).luck
+const dayLookFor = (U: (typeof ELEMENTS)[number], date: Date, season?: SeasonId) =>
+  dayLook(DAYS[date.getDay()], U, variantOf(date), season)
 
 describe('colores de la suerte por planeta', () => {
   it('hay uno por cada día de la semana, y todos usan tonos base que existen', () => {
@@ -27,64 +29,71 @@ describe('colores de la suerte por planeta', () => {
   })
 
   it('traduce el planeta del día correcto', () => {
-    const look = recommend('agua', 'fuego')
-    expect(luckyColor(DAYS[2], 'agua', look).planet).toBe('Marte')
-    expect(luckyColor(DAYS[5], 'agua', look).planet).toBe('Venus')
+    expect(luckyColor(DAYS[2], 'agua').planet).toBe('Marte')
+    expect(luckyColor(DAYS[5], 'agua').planet).toBe('Venus')
   })
 
-  it('el color de marte es rojo y el del sol, amarillo/naranja (sin estación)', () => {
-    const look = recommend('agua', 'fuego')
-    expect(['rojo', 'burdeos']).toContain(luckyColor(DAYS[2], 'agua', look).tone.name)
-    expect(['mostaza', 'naranja']).toContain(luckyColor(DAYS[0], 'agua', look).tone.name)
+  it('Marte da rojo y el Sol amarillo/naranja (sin estación)', () => {
+    expect(['rojo', 'burdeos']).toContain(luckyColor(DAYS[2], 'agua').tone.name)
+    expect(['mostaza', 'naranja']).toContain(luckyColor(DAYS[0], 'agua').tone.name)
   })
 
-  it('con otoño profundo, el color de la suerte siempre sale de su paleta', () => {
+  it('prefiere el color que NO pertenece al elemento que controla a la usuaria', () => {
+    // Agua está controlada por Tierra: el miércoles (mostaza = Tierra, o naranja = Fuego) elige naranja.
+    const l = luckyColor(DAYS[3], 'agua')
+    expect(l.tone.name).toBe('naranja')
+    expect(l.element).toBe('fuego')
+  })
+
+  it('con otoño profundo, el color de la suerte sale de su paleta', () => {
     const allowed = new Set(seasonPalette('otono-profundo').map((t) => t.name))
     for (const U of ELEMENTS)
-      for (const date of days) {
-        const look = lookFor(U, date, 'otono-profundo')
-        const lucky = luckyColor(DAYS[date.getDay()], U, look, 'otono-profundo')
-        expect(allowed.has(lucky.tone.name), `${U} ${date.toDateString()}: ${lucky.tone.name}`).toBe(true)
-      }
+      for (const date of days)
+        expect(allowed.has(luckyColor(DAYS[date.getDay()], U, 'otono-profundo').tone.name)).toBe(true)
   })
 
-  it('nunca choca con el look salvo que no haya alternativa, y entonces lo avisa', () => {
+  it('es determinista y trae el significado', () => {
+    const a = luckyColor(DAYS[4], 'agua', 'otono-profundo')
+    expect(a).toEqual(luckyColor(DAYS[4], 'agua', 'otono-profundo'))
+    expect(a.meaning.length).toBeGreaterThan(10)
+  })
+})
+
+describe('el color del día manda y se equilibra con tu elemento', () => {
+  it('el color del día aparece en el look, en la parte de su elemento', () => {
     for (const season of SEASONS)
       for (const U of ELEMENTS)
         for (const date of days) {
-          const look = lookFor(U, date, season)
-          const lucky = luckyColor(DAYS[date.getDay()], U, look, season)
-          const clash = look.parts.some((p) => clashes(lucky.tone, p.tones[0]))
-          if (clash) expect(lucky.note, `${U} ${date.toDateString()}`).toMatch(/Choca/)
+          const { luck, look } = dayLookFor(U, date, season)
+          const part = look.parts.find((p) => p.element === luck.element)!
+          expect(part, `${U} ${date.toDateString()}`).toBeDefined()
+          expect(part.tones[0].name).toBe(luck.tone.name)
         }
   })
 
-  it('si el color es el que el elemento debe limitar, lo avisa como detalle mínimo', () => {
-    let seen = 0
-    for (const U of ELEMENTS)
-      for (const date of days) {
-        const look = lookFor(U, date)
-        const lucky = luckyColor(DAYS[date.getDay()], U, look)
-        if (lucky.element === controllerOf(U)) {
-          seen++
-          expect(lucky.note).toMatch(/limitar/)
+  it('las proporciones siguen las reglas del feng shui entre tu elemento y el del color del día', () => {
+    const { look } = dayLookFor('agua', new Date(2026, 11, 15)) // martes: rojo (Fuego); Agua controla Fuego
+    expect(look.relation).toBe('choque-U')
+    expect(look.parts.map((p) => p.pct)).toEqual([60, 25, 15])
+    expect(look.parts[2].element).toBe('fuego')
+  })
+
+  it('nunca choca ningún par de tonos del look (incluido el color del día)', () => {
+    for (const season of SEASONS)
+      for (const U of ELEMENTS)
+        for (const date of days) {
+          const { look } = dayLookFor(U, date, season)
+          for (let i = 0; i < look.parts.length; i++)
+            for (let j = i + 1; j < look.parts.length; j++)
+              expect(
+                clashes(look.parts[i].tones[0], look.parts[j].tones[0]),
+                `${U} ${date.toDateString()}: ${look.parts[i].tones[0].name}+${look.parts[j].tones[0].name}`,
+              ).toBe(false)
         }
-      }
-    expect(seen).toBeGreaterThan(0)
   })
 
-  it('es determinista y siempre incluye el dónde y el significado', () => {
-    const look = lookFor('agua', days[3])
-    const a = luckyColor(DAYS[days[3].getDay()], 'agua', look, 'otono-profundo')
-    expect(a).toEqual(luckyColor(DAYS[days[3].getDay()], 'agua', look, 'otono-profundo'))
-    expect(a.where.length).toBeGreaterThan(10)
-    expect(a.meaning.length).toBeGreaterThan(10)
-  })
-
-  it('cada día de la semana tiene un color distinto para una misma usuaria', () => {
-    const look = (d: Date) => lookFor('agua', d, 'otono-profundo')
-    const week = days.slice(0, 7).map((d) => luckyColor(DAYS[d.getDay()], 'agua', look(d), 'otono-profundo').tone.name)
-    // Miércoles y domingo comparten color (mostaza/naranja), el resto son distintos
+  it('cada día de la semana tiene un color distinto para una misma usuaria (salvo coincidencias de planeta)', () => {
+    const week = days.slice(0, 7).map((d) => luckyColor(DAYS[d.getDay()], 'agua', 'otono-profundo').tone.name)
     expect(new Set(week).size).toBeGreaterThanOrEqual(5)
   })
 })

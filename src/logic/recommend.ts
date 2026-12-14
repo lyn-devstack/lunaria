@@ -1,8 +1,9 @@
 import { GENERATES } from '../data/cycles'
 import { ELEMENT_NAME } from '../data/elements'
-import type { Element, Look, LookPart, Relation, Role, SeasonId } from '../types'
+import type { Element, Look, LookPart, Relation, Role, SeasonId, Tone } from '../types'
 import { controllerOf, nourisherOf, relationOf } from './relations'
 import { harmonyStyle } from '../data/harmony'
+import { alternativesFor, isSoberLook, popColors } from './alternatives'
 import { pickIdeas } from './tones'
 
 type Spec = { element: Element; pct: number; role: Role }
@@ -71,28 +72,35 @@ const sentenceFor = (parts: LookPart[]): string => {
   return text.charAt(0).toUpperCase() + text.slice(1) + '.'
 }
 
-/** Motor de recomendación: elemento de la usuaria (U) + elemento del día (D) → look. */
-export const recommend = (U: Element, D: Element, variant = 0, season?: SeasonId): Look => {
+/**
+ * Motor de recomendación: elemento de la usuaria (U) + elemento del día (D) → look.
+ * `locked` fija el color del día (la estrella): en la parte del elemento D se usa justo ese tono.
+ */
+export const recommend = (U: Element, D: Element, variant = 0, season?: SeasonId, locked?: Tone): Look => {
   const relation = relationOf(U, D)
   const specs = specsFor(relation, U, D)
-  const [main, ...others] = pickIdeas(
+  const lockedAt = specs.findIndex((s) => s.element === D)
+  const [main] = pickIdeas(
     specs.map((s) => s.element),
     specs.map((s) => s.pct),
     U,
     variant,
-    3,
+    1,
     season,
+    specs.map((_, i) => (locked && i === lockedAt ? locked : undefined)),
   )
-  const withTones = (tones: LookPart['tones'][]): LookPart[] => specs.map((s, i) => ({ ...s, tones: tones[i] }))
-  const parts = withTones(main)
-  const styleOf = (ps: LookPart[]) => {
-    const { label, help } = harmonyStyle(ps.map((p) => p.tones[0]))
-    return { label, help }
-  }
-  const ideas = others.map((t) => {
-    const ps = withTones(t)
-    return { parts: ps, sentence: sentenceFor(ps), style: styleOf(ps) }
-  })
+  const tops = main.map((t) => t[0])
+  const parts: LookPart[] = specs.map((s, i) => ({
+    ...s,
+    tones: main[i],
+    alternatives: alternativesFor(
+      { element: s.element, tone: tops[i] },
+      tops.filter((_, j) => j !== i),
+      U,
+      season,
+    ),
+  }))
+  const { label, help } = harmonyStyle(tops)
 
   const controller = controllerOf(U)
   const inLook = parts.find((p) => p.element === controller)
@@ -101,8 +109,8 @@ export const recommend = (U: Element, D: Element, variant = 0, season?: SeasonId
   return {
     relation,
     parts,
-    style: styleOf(parts),
-    ideas,
+    style: { label, help },
+    pops: isSoberLook(parts) ? popColors(tops, U, season) : [],
     limit,
     warning:
       relation === 'choque-U' ? 'No vayas 100% en tu color: añade el acento del día' : undefined,

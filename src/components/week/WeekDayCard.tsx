@@ -24,7 +24,7 @@ export function WeekDayCard({ entry, isToday, onSelect }: Props) {
       <div>
         <div className="weekday__head">
           <span>
-            <ElementGlyph element={day.element} /> Energía {ELEMENT_NAME[day.element]}
+            <ElementGlyph element={luck.element} /> Energía {ELEMENT_NAME[luck.element]}
           </span>
           <span className="muted">{day.metalLabel}</span>
         </div>

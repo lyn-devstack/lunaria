@@ -46,8 +46,8 @@ en un look diario: colores, proporciones, metales y joyas.
   </tr>
   <tr>
     <td align="center" valign="top">
-      <img src="docs/screenshots/ideas.png" alt="Otras ideas para hoy: más combinaciones con otros tonos" /><br />
-      <sub><b>Otras ideas</b> · mismos elementos, otros tonos</sub>
+      <img src="docs/screenshots/alternativas.png" alt="Alternativas y toques de color en círculos" /><br />
+      <sub><b>Alternativas</b> · colores cercanos y toques de color</sub>
     </td>
     <td align="center" valign="top">
       <img src="docs/screenshots/joyero.png" alt="Mi joyero: joyas con tipo, metal y piedras" /><br />
@@ -68,13 +68,13 @@ en un look diario: colores, proporciones, metales y joyas.
 
 ## ✧ &nbsp;La idea
 
-Cada día de la semana tiene un elemento (el lunes es Agua por la Luna, el martes Fuego por Marte…) y cada persona tiene el suyo según su año de nacimiento. Lunaria cruza los dos y responde a una pregunta sencilla: **¿qué me pongo hoy?**
+Cada día de la semana tiene un planeta (Luna, Marte, Mercurio, Júpiter, Venus, Saturno y Sol) y un **color de la suerte**, y cada persona tiene su elemento según su año de nacimiento. Lunaria equilibra el color del día con tu elemento (según los ciclos de generación y control del feng shui) y responde a una pregunta sencilla: **¿qué me pongo hoy?**
 
 Para que nunca confunda, la app habla siempre con tres secciones y los mismos nombres:
 
 > **Tu elemento** &nbsp;·&nbsp; el tuyo. No cambia con los días.
 >
-> **Energía del día** &nbsp;·&nbsp; el elemento y los colores del día. *Esto es la energía del día, no lo que tienes que ponerte.*
+> **Energía del día** &nbsp;·&nbsp; el planeta, su color de la suerte (con ✦) y los colores de su energía. *Esto es la energía del día, no lo que tienes que ponerte.*
 >
 > **Tu look de hoy** &nbsp;·&nbsp; la **única** parte que dice qué ponerse: barra de proporciones con muestras de color, una frase de ejemplo y el porqué en una línea.
 
@@ -87,7 +87,7 @@ Nunca dice «evita X» si X aparece en tu look: en ese caso dice «no más del N
 - **Bienvenida mínima.** Solo mes y año de nacimiento. Enero cuenta como el año anterior; en febrero pregunta si naciste antes del 4. El elemento sale de la última cifra del año y se puede cambiar en Ajustes.
 - **Looks con teoría del color.** Las proporciones y los elementos mandan (tu elemento, el del día y el color a evitar); dentro de ellos, los tonos se eligen con la rueda cromática: **monocromáticos**, **análogos** y **complementarios**, con neutros como base. Cada look dice su estilo. Descarta lo que chocaría (verde vivo con rojo parece Navidad) y reparte los colores para que ninguno domine ni se repitan los días.
 - **Tu estación de color.** Eliges tu estación (por ahora, **Otoño profundo**) y los tonos recomendados salen de su paleta: cálidos, intensos y profundos. Los elementos y las proporciones no cambian; la estación solo decide el tono concreto (el blanco pasa a marfil, el plateado a bronce, el turquesa a teal…) y deja fuera lo que no te favorece.
-- **Varias ideas por día.** El look del día y dos ideas más, con los mismos elementos y proporciones pero otros tonos.
+- **Alternativas en círculos.** Si no quieres alguno de los colores del look, ves los que le quedan cerca (su misma energía y sus vecinos en la rueda cromática) y combinan igual. En los días sobrios, además, **toques de color** para animar el look con un detalle pequeño.
 - **Accesorios.** El metal del día y, si quieres, **Mi joyero**: añades tus joyas reales (anillo, cadena/colgante, pulsera, pendientes) con su metal y una o varias piedras. Lunaria te propone la mejor de cada tipo y te dice por qué.
 - **Mi semana.** Los 7 días con su look, y un selector para consultar mañana u otra fecha.
 - **Fase lunar** calculada en el propio dispositivo, sin APIs.

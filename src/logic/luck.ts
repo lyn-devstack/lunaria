@@ -1,19 +1,19 @@
 import type { DayInfo } from '../data/days'
-import { ELEMENTS, ELEMENT_NAME } from '../data/elements'
+import { ELEMENTS } from '../data/elements'
 import { clashes } from '../data/harmony'
-import { LUCKY, LUCKY_WHERE } from '../data/luck'
+import { LUCKY } from '../data/luck'
 import { seasonTones } from '../data/seasons'
 import type { Element, Look, SeasonId, Tone } from '../types'
+import { recommend } from './recommend'
 import { controllerOf } from './relations'
 
+/** El color del día: el color de la suerte del planeta, traducido a la estación de la usuaria. */
 export interface LuckyColor {
   tone: Tone
+  /** Elemento al que pertenece ese color: es la "energía del día" que se equilibra con la usuaria. */
   element: Element
   planet: string
   meaning: string
-  where: string
-  /** Aviso opcional: choca, ya está en el look o es el color que el elemento debe limitar. */
-  note?: string
 }
 
 const findTone = (base: string, season?: SeasonId): { tone: Tone; element: Element } => {
@@ -24,38 +24,34 @@ const findTone = (base: string, season?: SeasonId): { tone: Tone; element: Eleme
   throw new Error(`Tono base desconocido: ${base}`)
 }
 
+/** ¿Algún par de colores del look choca? (p. ej. verde + rojo) */
+const hasClash = (look: Look): boolean => {
+  const tops = look.parts.map((p) => p.tones[0])
+  return tops.some((a, i) => tops.slice(i + 1).some((b) => clashes(a, b)))
+}
+
 /**
- * Color de la suerte del día: el del planeta, traducido a la estación. Se prefiere el que no choque con
- * el look ni sea el color que el elemento de la usuaria debe limitar. Va como detalle, sin tocar los %.
+ * El día completo: el color de la suerte del planeta (la estrella) y el look que lo equilibra con la
+ * usuaria según los ciclos del feng shui. Entre los colores del planeta se prueban primero los que no son
+ * del elemento que controla a la usuaria, y se elige el primero que da un look SIN choques.
  */
-export const luckyColor = (day: DayInfo, user: Element, look: Look, season?: SeasonId): LuckyColor => {
+export const dayLook = (
+  day: DayInfo,
+  user: Element,
+  variant: number,
+  season?: SeasonId,
+): { luck: LuckyColor; look: Look } => {
   const info = LUCKY[day.index]
   const controller = controllerOf(user)
   const options = info.bases.map((b) => findTone(b, season))
-  const lookTones = look.parts.map((p) => p.tones[0])
-  const clashesLook = (t: Tone) => lookTones.some((l) => clashes(t, l))
+  const ordered = [...options.filter((o) => o.element !== controller), ...options.filter((o) => o.element === controller)]
 
-  const pick =
-    options.find((o) => !clashesLook(o.tone) && o.element !== controller) ??
-    options.find((o) => !clashesLook(o.tone)) ??
-    options[0]
-
-  const notes: string[] = []
-  if (pick.element === controller) {
-    notes.push(`Es el color que tu ${ELEMENT_NAME[user]} debe limitar: llévalo solo como un detalle mínimo.`)
+  let fallback: { luck: LuckyColor; look: Look } | undefined
+  for (const o of ordered) {
+    const luck: LuckyColor = { tone: o.tone, element: o.element, planet: day.planet, meaning: info.meaning }
+    const result = { luck, look: recommend(user, o.element, variant, season, o.tone) }
+    if (!hasClash(result.look)) return result
+    fallback ??= result
   }
-  if (clashesLook(pick.tone)) {
-    notes.push('Choca un poco con tu look de hoy: déjalo para las uñas o los labios.')
-  } else if (lookTones.some((t) => (t.base ?? t.name) === (pick.tone.base ?? pick.tone.name))) {
-    notes.push('Ya está en tu look: hoy es un buen día para lucirlo.')
-  }
-
-  return {
-    tone: pick.tone,
-    element: pick.element,
-    planet: day.planet,
-    meaning: info.meaning,
-    where: LUCKY_WHERE,
-    note: notes.length ? notes.join(' ') : undefined,
-  }
+  return fallback!
 }

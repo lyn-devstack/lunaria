@@ -159,13 +159,13 @@ const NEUTRALS = new Set([
 ])
 export const isNeutral = (t: ToneRef): boolean => NEUTRALS.has(baseOf(t))
 
-interface Hsl {
+export interface Hsl {
   h: number // 0 – 360
   s: number // 0 – 1
   l: number // 0 – 1
 }
 
-const toHsl = (ref: ToneRef): Hsl => {
+export const toHsl = (ref: ToneRef): Hsl => {
   const n = parseInt(resolve(ref).hex.slice(1), 16)
   const r = (n >> 16) / 255
   const g = ((n >> 8) & 255) / 255
@@ -182,7 +182,7 @@ const toHsl = (ref: ToneRef): Hsl => {
 }
 
 /** Distancia entre dos tonos en la rueda cromática (0 – 180°). */
-const hueDistance = (a: Hsl, b: Hsl): number => {
+export const hueDistance = (a: Hsl, b: Hsl): number => {
   const d = Math.abs(a.h - b.h) % 360
   return d > 180 ? 360 - d : d
 }

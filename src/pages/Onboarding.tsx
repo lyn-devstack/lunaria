@@ -5,6 +5,7 @@ import { ElementGlyph } from '../components/ui/ElementGlyph'
 import { GoldDivider } from '../components/ui/GoldDivider'
 import { TarotCard } from '../components/ui/TarotCard'
 import { ELEMENT_NAME } from '../data/elements'
+import { DEFAULT_SEASON } from '../data/seasons'
 import type { Profile } from '../types'
 
 export function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
@@ -40,6 +41,7 @@ export function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
                     version: 2,
                     onboarded: true,
                     element: result.element,
+                    season: DEFAULT_SEASON,
                     birthMonth: result.month,
                     birthYear: result.year,
                     beforeFeb4: result.beforeFeb4,

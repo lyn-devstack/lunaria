@@ -26,14 +26,8 @@ export interface LookPart {
   role: Role
   /** Tonos sugeridos, ordenados del más cercano a la usuaria al menos cercano. */
   tones: Tone[]
-}
-
-/** Otra combinación de tonos para el mismo día: mismos elementos y %, distintos colores. */
-export interface LookIdea {
-  parts: LookPart[]
-  sentence: string
-  /** Estilo según la teoría del color (monocromático, análogos, complementarios…). */
-  style: { label: string; help: string }
+  /** Alternativas a este color: misma energía y colores vecinos en la rueda, que combinan igual. */
+  alternatives: Tone[]
 }
 
 export interface Look {
@@ -41,8 +35,8 @@ export interface Look {
   parts: LookPart[]
   /** Estilo del look principal según la teoría del color. */
   style: { label: string; help: string }
-  /** Otras ideas de look para el mismo día (sin la principal). */
-  ideas: LookIdea[]
+  /** Toques de color para animar un look sobrio (vacío si el look ya tiene color). */
+  pops: Tone[]
   /** Elemento que controla a la usuaria y cuánto puede aparecer en el look. */
   limit: { element: Element; maxPct: number; inLook: boolean }
   warning?: string

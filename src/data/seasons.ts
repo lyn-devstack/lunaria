@@ -69,6 +69,12 @@ const PALETTES: Partial<Record<SeasonId, Record<string, Override>>> = {
   },
 }
 
+/**
+ * Estación por defecto. Por ahora solo la usa su creadora, así que es Otoño profundo; cuando la app se
+ * comparta, cada persona elegirá la suya (o se preguntará al empezar).
+ */
+export const DEFAULT_SEASON: SeasonId = 'otono-profundo'
+
 export const seasonLabel = (season: SeasonId | undefined): string =>
   SEASONS.find((s) => s.id === (season ?? 'ninguna'))?.label ?? 'Sin estación'
 

@@ -20,5 +20,3 @@ export const LUCKY: Record<number, LuckyDay> = {
   6: { bases: ['negro', 'marrón'], meaning: 'Saturno da estructura y protección: su color es el negro.' },
 }
 
-/** Dónde llevar el color de la suerte: un detalle pequeño, fuera de las proporciones del look. */
-export const LUCKY_WHERE = 'Un detalle pequeño, fuera de las proporciones: pañuelo, bolso, esmalte de uñas o labios.'

@@ -64,7 +64,7 @@ const displayFor = (chosen: Tone[], candidates: Tone[][], pcts: number[]): Tone[
     const rest = candidates[i]
       .filter(
         (t) =>
-          t !== chosen[i] &&
+          t.name !== chosen[i].name &&
           !others.some((o) => clashes(o, t)) &&
           !shown.some((s) => clashes(s, t)),
       )
@@ -94,8 +94,11 @@ export const pickIdeas = (
   variant = 0,
   count = 3,
   season?: SeasonId,
+  /** Tonos fijados por parte (p. ej. el color del día): en esa parte solo se considera ese tono. */
+  locked: (Tone | undefined)[] = [],
 ): Tone[][][] => {
-  const candidates = elements.map((el) => tonesFor(el, user, season))
+  const pool = elements.map((el) => tonesFor(el, user, season))
+  const candidates = pool.map((p, i) => (locked[i] ? [locked[i]!] : p))
   const combos = scoreCombos(candidates, user)
   const near = combos.filter((c) => c.score >= combos[0].score - NEAR_WINDOW).slice(0, MAX_ROTATION)
   // Reparto uniforme (secuencia de razón áurea): días consecutivos caen en zonas muy distintas
@@ -113,7 +116,7 @@ export const pickIdeas = (
       if (chosen.every((p) => sharedTones(p.tones, c.tones) < limit)) chosen.push(c)
     }
   }
-  return chosen.map((c) => displayFor(c.tones, candidates, pcts))
+  return chosen.map((c) => displayFor(c.tones, pool, pcts))
 }
 
 /** La combinación principal del día (ver `pickIdeas`). */
@@ -123,4 +126,5 @@ export const pickTones = (
   user: Element,
   variant = 0,
   season?: SeasonId,
-): Tone[][] => pickIdeas(elements, pcts, user, variant, 1, season)[0]
+  locked: (Tone | undefined)[] = [],
+): Tone[][] => pickIdeas(elements, pcts, user, variant, 1, season, locked)[0]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ELEMENTS, ELEMENT_TONES } from '../data/elements'
 import { clashes, harmonyStyle } from '../data/harmony'
-import { SEASONS, seasonPalette, seasonTones } from '../data/seasons'
+import { DEFAULT_SEASON, SEASONS, seasonPalette, seasonTones } from '../data/seasons'
 import { parseProfile } from '../storage/profile'
 import { recommend } from './recommend'
 import { dayVariant, weekOf } from './week'
@@ -67,7 +67,7 @@ describe('recomendaciones con estación', () => {
     const allowed = new Set(seasonPalette(S).map((t) => t.name))
     for (const [U, D, v] of cases) {
       const look = recommend(U, D, v, S)
-      for (const set of [look, ...look.ideas])
+      for (const set of [look])
         for (const part of set.parts)
           for (const t of part.tones) {
             expect(allowed.has(t.name), `${U}/${D}/v${v}: ${t.name}`).toBe(true)
@@ -81,7 +81,7 @@ describe('recomendaciones con estación', () => {
     const reds = ['burdeos', 'caoba', 'rojo ladrillo', 'naranja quemado', 'coral']
     for (const [U, D, v] of cases) {
       const look = recommend(U, D, v, S)
-      for (const set of [look, ...look.ideas]) {
+      for (const set of [look]) {
         const names = set.parts.flatMap((p) => p.tones.map((t) => t.name))
         expect(
           greens.some((g) => names.includes(g)) && reds.some((r) => names.includes(r)),
@@ -147,8 +147,12 @@ describe('perfil con estación', () => {
   it('conserva la estación guardada', () => {
     expect(parseProfile({ ...base, season: S })!.season).toBe(S)
   })
-  it('una estación inválida o ausente cuenta como "ninguna"', () => {
-    expect(parseProfile({ ...base, season: 'primavera-loca' })!.season).toBe('ninguna')
-    expect(parseProfile(base)!.season).toBe('ninguna')
+  it('una estación inválida o ausente usa la estación por defecto (otoño profundo)', () => {
+    expect(parseProfile({ ...base, season: 'primavera-loca' })!.season).toBe(DEFAULT_SEASON)
+    expect(parseProfile(base)!.season).toBe(DEFAULT_SEASON)
+    expect(DEFAULT_SEASON).toBe('otono-profundo')
+  })
+  it('si eligió "sin estación", se respeta', () => {
+    expect(parseProfile({ ...base, season: 'ninguna' })!.season).toBe('ninguna')
   })
 })
