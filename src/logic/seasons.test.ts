@@ -78,7 +78,7 @@ describe('recomendaciones con estación', () => {
 
   it('sin choques: nada de verde con rojizos (salvo oliva con burdeos), también con los tonos de la estación', () => {
     const greens = ['verde bosque', 'verde pino']
-    const reds = ['burdeos', 'caoba', 'rojo ladrillo', 'naranja quemado', 'rosa terroso']
+    const reds = ['burdeos', 'caoba', 'rojo ladrillo', 'naranja quemado', 'coral']
     for (const [U, D, v] of cases) {
       const look = recommend(U, D, v, S)
       for (const set of [look, ...look.ideas]) {
@@ -129,9 +129,9 @@ describe('recomendaciones con estación', () => {
       for (const p of entry.look.parts) expect(allowed.has(p.tones[0].name)).toBe(true)
   })
 
-  it('negro carbón + marfil son neutros, no monocromático (el casi negro no tiene matiz)', () => {
+  it('negro cálido + marfil son neutros, no monocromático (el casi negro no tiene matiz)', () => {
     const tone = (name: string) => seasonPalette(S).find((t) => t.name === name)!
-    expect(harmonyStyle([tone('negro carbón'), tone('marfil')]).kind).toBe('neutros')
+    expect(harmonyStyle([tone('negro cálido'), tone('marfil')]).kind).toBe('neutros')
     expect(harmonyStyle([tone('crema'), tone('marfil')]).kind).toBe('monocromatico')
   })
 
