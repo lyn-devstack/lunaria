@@ -1,10 +1,12 @@
 import type { DayInfo } from '../../data/days'
-import { ELEMENT_NAME, ELEMENT_TONES } from '../../data/elements'
+import { ELEMENT_NAME } from '../../data/elements'
+import { seasonTones } from '../../data/seasons'
+import type { SeasonId } from '../../types'
 import { ColorSwatch } from '../ui/ColorSwatch'
 import { ElementGlyph } from '../ui/ElementGlyph'
 import { TarotCard } from '../ui/TarotCard'
 
-export function DayEnergy({ day }: { day: DayInfo }) {
+export function DayEnergy({ day, season }: { day: DayInfo; season?: SeasonId }) {
   return (
     <TarotCard label="Energía del día">
       <div className="element-hero">
@@ -20,7 +22,7 @@ export function DayEnergy({ day }: { day: DayInfo }) {
       </div>
 
       <div className="swatches">
-        {ELEMENT_TONES[day.element].map((t) => (
+        {seasonTones(season, day.element).map((t) => (
           <ColorSwatch key={t.name} tone={t} />
         ))}
       </div>

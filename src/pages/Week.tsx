@@ -15,7 +15,7 @@ export function Week({ profile, anchor, onSelect }: Props) {
       <p className="page-lead">
         Tu look para cada día, siendo {ELEMENT_NAME[profile.element]}. Toca un día para ver el detalle.
       </p>
-      <WeekGrid user={profile.element} anchor={anchor} onSelect={onSelect} />
+      <WeekGrid user={profile.element} season={profile.season} anchor={anchor} onSelect={onSelect} />
     </div>
   )
 }

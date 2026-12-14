@@ -8,9 +8,14 @@ export type MetalName = 'oro amarillo' | 'oro blanco' | 'oro rosa' | 'plata'
 
 export type JewelType = 'anillo' | 'colgante' | 'pulsera' | 'pendientes' | 'otro'
 
+/** Estación de color de la usuaria. 'ninguna' usa los colores originales de cada elemento. */
+export type SeasonId = 'ninguna' | 'otono-profundo'
+
 export interface Tone {
   name: string
   hex: string
+  /** Nombre del tono base del elemento en el que se apoya (p. ej. "verde pino" → "verde botella"). */
+  base?: string
   /** Elementos de usuaria para los que este tono es el "más cercano" a su energía. */
   affinity: Element[]
 }
@@ -64,6 +69,8 @@ export interface Profile {
   version: 2
   onboarded: boolean
   element: Element
+  /** Estación de color; si falta, se tratan como 'ninguna'. */
+  season?: SeasonId
   birthMonth?: number
   birthYear?: number
   beforeFeb4?: boolean

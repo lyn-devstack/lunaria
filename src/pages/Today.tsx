@@ -24,7 +24,7 @@ interface Props {
 
 export function Today({ profile, picker, onOpenJewelry }: Props) {
   const day = dayInfo(picker.date)
-  const look = recommend(profile.element, day.element, dayVariant(picker.date))
+  const look = recommend(profile.element, day.element, dayVariant(picker.date), profile.season)
 
   const title = picker.date.toLocaleDateString('es-ES', {
     weekday: 'long',
@@ -46,7 +46,7 @@ export function Today({ profile, picker, onOpenJewelry }: Props) {
       <MoonPhase date={picker.date} />
 
       <YourElement element={profile.element} />
-      <DayEnergy day={day} />
+      <DayEnergy day={day} season={profile.season} />
       <TodayLook look={look} />
       <AccessoriesPanel day={day} look={look} owned={profile.jewelry} onOpenJewelry={onOpenJewelry} />
     </div>

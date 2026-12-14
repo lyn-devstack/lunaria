@@ -1,5 +1,5 @@
 import { dayInfo, type DayInfo } from '../data/days'
-import type { Element, Look } from '../types'
+import type { Element, Look, SeasonId } from '../types'
 import { recommend } from './recommend'
 
 export const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -31,11 +31,11 @@ export interface WeekEntry {
   look: Look
 }
 
-export const weekOf = (d: Date, user: Element): WeekEntry[] => {
+export const weekOf = (d: Date, user: Element, season?: SeasonId): WeekEntry[] => {
   const monday = mondayOf(d)
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i)
     const day = dayInfo(date)
-    return { date, day, look: recommend(user, day.element, dayVariant(date)) }
+    return { date, day, look: recommend(user, day.element, dayVariant(date), season) }
   })
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BirthForm } from '../components/onboarding/BirthForm'
+import { SeasonPicker } from '../components/settings/SeasonPicker'
 import { ElementGlyph } from '../components/ui/ElementGlyph'
 import { TarotCard } from '../components/ui/TarotCard'
 import { ELEMENTS, ELEMENT_NAME } from '../data/elements'
@@ -42,6 +43,8 @@ export function Settings({ profile, onUpdate, onReset }: Props) {
           Puedes elegirlo a mano o recalcularlo con tu fecha de nacimiento.
         </p>
       </TarotCard>
+
+      <SeasonPicker value={profile.season} onChange={(season) => onUpdate({ season })} />
 
       <TarotCard label="Recalcular">
         <BirthForm

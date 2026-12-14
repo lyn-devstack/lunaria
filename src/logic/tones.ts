@@ -1,13 +1,13 @@
-import { ELEMENT_TONES } from '../data/elements'
 import { clashes, harmony } from '../data/harmony'
-import type { Element, Tone } from '../types'
+import { seasonTones } from '../data/seasons'
+import type { Element, SeasonId, Tone } from '../types'
 
 /**
- * Tonos de `element` ordenados del más cercano a la energía de `user` al menos cercano.
- * El orden dentro de cada grupo es el de la tabla de datos (estable).
+ * Tonos de `element` (en la paleta de la estación) ordenados del más cercano a la energía de `user`
+ * al menos cercano. El orden dentro de cada grupo es el de la tabla de datos (estable).
  */
-export const tonesFor = (element: Element, user: Element): Tone[] => {
-  const all = ELEMENT_TONES[element]
+export const tonesFor = (element: Element, user: Element, season?: SeasonId): Tone[] => {
+  const all = seasonTones(season, element)
   if (element === user) return [...all]
   const close = all.filter((t) => t.affinity.includes(user))
   const rest = all.filter((t) => !t.affinity.includes(user))
@@ -45,7 +45,7 @@ const scoreCombos = (candidates: Tone[][], user: Element): Combo[] => {
     }
     candidates[i].forEach((t, idx) => {
       let s = score + (t.affinity.includes(user) ? AFFINITY_BONUS : 0) - 0.05 * idx
-      for (const p of picked) s += harmony(p.name, t.name)
+      for (const p of picked) s += harmony(p, t)
       walk(i + 1, [...picked, t], s)
     })
   }
@@ -65,13 +65,13 @@ const displayFor = (chosen: Tone[], candidates: Tone[][], pcts: number[]): Tone[
       .filter(
         (t) =>
           t !== chosen[i] &&
-          !others.some((o) => clashes(o.name, t.name)) &&
-          !shown.some((s) => clashes(s.name, t.name)),
+          !others.some((o) => clashes(o, t)) &&
+          !shown.some((s) => clashes(s, t)),
       )
       .sort(
         (a, b) =>
-          others.reduce((s, o) => s + harmony(o.name, b.name), 0) -
-          others.reduce((s, o) => s + harmony(o.name, a.name), 0),
+          others.reduce((s, o) => s + harmony(o, b), 0) -
+          others.reduce((s, o) => s + harmony(o, a), 0),
       )
     const list = [chosen[i], ...rest].slice(0, pcts[i] >= 40 ? 3 : 2)
     shown.push(...list)
@@ -93,8 +93,9 @@ export const pickIdeas = (
   user: Element,
   variant = 0,
   count = 3,
+  season?: SeasonId,
 ): Tone[][][] => {
-  const candidates = elements.map((el) => tonesFor(el, user))
+  const candidates = elements.map((el) => tonesFor(el, user, season))
   const combos = scoreCombos(candidates, user)
   const near = combos.filter((c) => c.score >= combos[0].score - NEAR_WINDOW).slice(0, MAX_ROTATION)
   // Reparto uniforme (secuencia de razón áurea): días consecutivos caen en zonas muy distintas
@@ -121,4 +122,5 @@ export const pickTones = (
   pcts: number[],
   user: Element,
   variant = 0,
-): Tone[][] => pickIdeas(elements, pcts, user, variant, 1)[0]
+  season?: SeasonId,
+): Tone[][] => pickIdeas(elements, pcts, user, variant, 1, season)[0]

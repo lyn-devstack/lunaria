@@ -1,6 +1,6 @@
 import { GENERATES } from '../data/cycles'
 import { ELEMENT_NAME } from '../data/elements'
-import type { Element, Look, LookPart, Relation, Role } from '../types'
+import type { Element, Look, LookPart, Relation, Role, SeasonId } from '../types'
 import { controllerOf, nourisherOf, relationOf } from './relations'
 import { harmonyStyle } from '../data/harmony'
 import { pickIdeas } from './tones'
@@ -72,7 +72,7 @@ const sentenceFor = (parts: LookPart[]): string => {
 }
 
 /** Motor de recomendación: elemento de la usuaria (U) + elemento del día (D) → look. */
-export const recommend = (U: Element, D: Element, variant = 0): Look => {
+export const recommend = (U: Element, D: Element, variant = 0, season?: SeasonId): Look => {
   const relation = relationOf(U, D)
   const specs = specsFor(relation, U, D)
   const [main, ...others] = pickIdeas(
@@ -81,11 +81,12 @@ export const recommend = (U: Element, D: Element, variant = 0): Look => {
     U,
     variant,
     3,
+    season,
   )
   const withTones = (tones: LookPart['tones'][]): LookPart[] => specs.map((s, i) => ({ ...s, tones: tones[i] }))
   const parts = withTones(main)
   const styleOf = (ps: LookPart[]) => {
-    const { label, help } = harmonyStyle(ps.map((p) => p.tones[0].name))
+    const { label, help } = harmonyStyle(ps.map((p) => p.tones[0]))
     return { label, help }
   }
   const ideas = others.map((t) => {

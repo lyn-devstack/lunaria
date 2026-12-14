@@ -46,18 +46,21 @@ en un look diario: colores, proporciones, metales y joyas.
   </tr>
   <tr>
     <td align="center" valign="top">
+      <img src="docs/screenshots/ideas.png" alt="Otras ideas para hoy: más combinaciones con otros tonos" /><br />
+      <sub><b>Otras ideas</b> · mismos elementos, otros tonos</sub>
+    </td>
+    <td align="center" valign="top">
       <img src="docs/screenshots/joyero.png" alt="Mi joyero: joyas con tipo, metal y piedras" /><br />
       <sub><b>Mi joyero</b> · tus joyas reales</sub>
     </td>
     <td align="center" valign="top">
-      <img src="docs/screenshots/onboarding.png" alt="Bienvenida: solo mes y año de nacimiento" /><br />
-      <sub><b>Bienvenida</b> · solo mes y año</sub>
+      <img src="docs/screenshots/estacion.png" alt="Tu estación de color: paleta de otoño profundo" /><br />
+      <sub><b>Tu estación</b> · la paleta que te favorece</sub>
     </td>
-    <td></td>
   </tr>
 </table>
 
-<sub>Capturas de ejemplo con elemento Agua, un martes (día de Fuego).</sub>
+<sub>Capturas de ejemplo: elemento Agua, estación Otoño profundo.</sub>
 
 <br />
 
@@ -83,6 +86,7 @@ Nunca dice «evita X» si X aparece en tu look: en ese caso dice «no más del N
 
 - **Bienvenida mínima.** Solo mes y año de nacimiento. Enero cuenta como el año anterior; en febrero pregunta si naciste antes del 4. El elemento sale de la última cifra del año y se puede cambiar en Ajustes.
 - **Looks con teoría del color.** Las proporciones y los elementos mandan (tu elemento, el del día y el color a evitar); dentro de ellos, los tonos se eligen con la rueda cromática: **monocromáticos**, **análogos** y **complementarios**, con neutros como base. Cada look dice su estilo. Descarta lo que chocaría (verde vivo con rojo parece Navidad) y reparte los colores para que ninguno domine ni se repitan los días.
+- **Tu estación de color.** Eliges tu estación (por ahora, **Otoño profundo**) y los tonos recomendados salen de su paleta: cálidos, intensos y profundos. Los elementos y las proporciones no cambian; la estación solo decide el tono concreto (el blanco pasa a marfil, el plateado a bronce, el turquesa a teal…) y deja fuera lo que no te favorece.
 - **Varias ideas por día.** El look del día y dos ideas más, con los mismos elementos y proporciones pero otros tonos.
 - **Accesorios.** El metal del día y, si quieres, **Mi joyero**: añades tus joyas reales (anillo, cadena/colgante, pulsera, pendientes) con su metal y una o varias piedras. Lunaria te propone la mejor de cada tipo y te dice por qué.
 - **Mi semana.** Los 7 días con su look, y un selector para consultar mañana u otra fecha.
@@ -118,6 +122,7 @@ Un proyecto pequeño con decisiones cuidadas:
 - **La lógica vive aparte de la interfaz.** `recommend(U, D)` es una función pura que devuelve el look completo, así que se prueba sin renderizar nada.
 - **100+ tests** con Vitest: el cálculo del elemento (incluidos enero y febrero), las 25 combinaciones del motor, el lenguaje del límite, la teoría del color, las joyas, la luna y la semana.
 - **La armonía de color es datos, no código.** Las listas de parejas que chocan y de las que combinan están en [`src/data/harmony.ts`](src/data/harmony.ts), y se ajustan sin tocar el motor.
+- **Las estaciones son una capa de datos.** Cada estación reinterpreta los tonos base de los elementos ([`src/data/seasons.ts`](src/data/seasons.ts)); como los tonos recuerdan su base, las reglas de choque y armonía valen para cualquier paleta y añadir una estación nueva es añadir una tabla.
 - **Un test protege contra la Navidad:** comprueba en las 25 parejas y varias semanas que ningún look muestra una combinación prohibida.
 - **Sin backend y con privacidad.** Todo se guarda en `localStorage`. Solo hay un contador de visitas anónimo y sin cookies ([GoatCounter](https://www.goatcounter.com)): no recibe el mes ni el año de nacimiento, el elemento ni las joyas.
 - **Migración de datos.** El perfil está versionado; al cambiar el formato del joyero, la versión anterior se migra sin perder el elemento ni la fecha.

@@ -1,3 +1,4 @@
+import type { Tone } from '../types'
 import { ELEMENT_TONES } from './elements'
 
 /**
@@ -120,27 +121,43 @@ export const CHIC: [string, string][] = [
   ['gris', 'azul marino'],
 ]
 
-const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`)
-const clashSet = new Set(CLASH.map(([a, b]) => key(a, b)))
-const chicSet = new Set(CHIC.map(([a, b]) => key(a, b)))
+// Los tonos de una estación (p. ej. "verde pino") se apoyan en el tono base del elemento ("verde botella"):
+// las listas de arriba hablan de tonos base, así que sus reglas valen para cualquier estación.
+const CANON: Record<string, Tone> = Object.fromEntries(
+  Object.values(ELEMENT_TONES)
+    .flat()
+    .map((t) => [t.name, t]),
+)
 
-export const clashes = (a: string, b: string): boolean => clashSet.has(key(a, b))
+/** Un tono, o el nombre de un tono base del elemento. */
+export type ToneRef = Tone | string
+
+const resolve = (t: ToneRef): Tone => (typeof t === 'string' ? CANON[t] : t)
+const baseOf = (t: ToneRef): string => {
+  const tone = resolve(t)
+  return tone.base ?? tone.name
+}
+
+const key = (a: ToneRef, b: ToneRef) => {
+  const x = baseOf(a)
+  const y = baseOf(b)
+  return x < y ? `${x}|${y}` : `${y}|${x}`
+}
+const keyOf = ([a, b]: [string, string]) => key(a, b)
+const clashSet = new Set(CLASH.map(keyOf))
+const chicSet = new Set(CHIC.map(keyOf))
+
+export const clashes = (a: ToneRef, b: ToneRef): boolean => clashSet.has(key(a, b))
 
 // ---------------------------------------------------------------------------------------------
 // Teoría del color: monocromático, análogos y complementarios sobre la rueda cromática.
 // ---------------------------------------------------------------------------------------------
 
-const HEX: Record<string, string> = Object.fromEntries(
-  Object.values(ELEMENT_TONES)
-    .flat()
-    .map((t) => [t.name, t.hex]),
-)
-
-/** Neutros de moda: combinan con casi todo y sirven de base. El resto son colores "con carácter". */
+/** Neutros de moda (por tono base): combinan con casi todo y sirven de base. El resto tienen carácter. */
 const NEUTRALS = new Set([
   'negro', 'azul marino', 'blanco', 'crudo', 'gris', 'plateado', 'beige', 'camel', 'marrón',
 ])
-export const isNeutral = (name: string): boolean => NEUTRALS.has(name)
+export const isNeutral = (t: ToneRef): boolean => NEUTRALS.has(baseOf(t))
 
 interface Hsl {
   h: number // 0 – 360
@@ -148,8 +165,8 @@ interface Hsl {
   l: number // 0 – 1
 }
 
-const toHsl = (name: string): Hsl => {
-  const n = parseInt(HEX[name].slice(1), 16)
+const toHsl = (ref: ToneRef): Hsl => {
+  const n = parseInt(resolve(ref).hex.slice(1), 16)
   const r = (n >> 16) / 255
   const g = ((n >> 8) & 255) / 255
   const b = (n & 255) / 255
@@ -177,7 +194,7 @@ const hueDistance = (a: Hsl, b: Hsl): number => {
  * - complementaria (opuestos): solo si uno es oscuro o apagado; si no, es estridente (verde + rojo vivo)
  * - neutro + color: siempre funciona
  */
-export const theoryScore = (a: string, b: string): number => {
+export const theoryScore = (a: ToneRef, b: ToneRef): number => {
   const na = isNeutral(a)
   const nb = isNeutral(b)
   if (na && nb) return 0.5 // seguro, pero sobrio
@@ -197,7 +214,7 @@ export const theoryScore = (a: string, b: string): number => {
 }
 
 /** Puntuación final de una pareja: choque -10 · teoría del color · +1 si está en la lista de elegantes. */
-export const harmony = (a: string, b: string): number =>
+export const harmony = (a: ToneRef, b: ToneRef): number =>
   clashSet.has(key(a, b)) ? -10 : theoryScore(a, b) + (chicSet.has(key(a, b)) ? 1 : 0)
 
 // ---------------------------------------------------------------------------------------------
@@ -222,11 +239,12 @@ const STYLES: Record<StyleKind, HarmonyStyle> = {
 }
 
 /** Clasifica la combinación de tonos principales de un look. */
-export const harmonyStyle = (names: string[]): HarmonyStyle => {
+export const harmonyStyle = (names: ToneRef[]): HarmonyStyle => {
   const hsl = names.map(toHsl)
 
   // Monocromático: dos o más tonos con color (aunque sean "neutros", como el azul marino) del mismo matiz.
-  const tinted = hsl.filter((c) => c.s > 0.15)
+  // Los casi negros y casi blancos no tienen un matiz fiable: no cuentan como "con color".
+  const tinted = hsl.filter((c) => c.s > 0.15 && c.l > 0.15 && c.l < 0.9)
   if (tinted.length >= 2 && tinted.every((a) => tinted.every((b) => hueDistance(a, b) <= 25))) {
     return STYLES.monocromatico
   }

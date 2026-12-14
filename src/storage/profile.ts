@@ -1,6 +1,9 @@
 import { ELEMENTS } from '../data/elements'
 import { isPiece } from '../data/jewelry'
-import type { Profile } from '../types'
+import { SEASONS } from '../data/seasons'
+import type { Profile, SeasonId } from '../types'
+
+const SEASON_IDS = SEASONS.map((s) => s.id)
 
 const KEY = 'lunaria:profile'
 
@@ -12,9 +15,10 @@ export const parseProfile = (raw: unknown): Profile | null => {
   const p = raw as any
   if (!p || typeof p.onboarded !== 'boolean' || !ELEMENTS.includes(p.element)) return null
 
-  if (p.version === 1) return { ...p, version: 2, jewelry: [] }
+  const season: SeasonId = SEASON_IDS.includes(p.season) ? p.season : 'ninguna'
+  if (p.version === 1) return { ...p, version: 2, season, jewelry: [] }
   if (p.version !== 2 || !Array.isArray(p.jewelry)) return null
-  return { ...p, jewelry: p.jewelry.filter(isPiece) }
+  return { ...p, season, jewelry: p.jewelry.filter(isPiece) }
 }
 
 export const loadProfile = (): Profile | null => {

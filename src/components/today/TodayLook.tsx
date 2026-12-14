@@ -38,8 +38,7 @@ export function TodayLook({ look }: { look: Look }) {
               <span className="legend__role">
                 {ROLE_LABEL[p.role]} · {ELEMENT_NAME[p.element]}
               </span>
-              <span className="legend__help"> — {ROLE_HELP[p.role]}</span>
-              <br />
+              <span className="legend__help">{ROLE_HELP[p.role]}</span>
               <span className="legend__tones">{p.tones.map((t) => t.name).join(', ')}</span>
             </span>
             <span className="legend__pct">{p.pct}%</span>
