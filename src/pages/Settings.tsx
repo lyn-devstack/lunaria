@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BirthForm } from '../components/onboarding/BirthForm'
+import { InstallCard } from '../components/settings/InstallCard'
 import { SeasonPicker } from '../components/settings/SeasonPicker'
 import { ElementGlyph } from '../components/ui/ElementGlyph'
 import { TarotCard } from '../components/ui/TarotCard'
@@ -62,20 +63,7 @@ export function Settings({ profile, onUpdate, onReset }: Props) {
         )}
       </TarotCard>
 
-      <TarotCard label="Instálala en tu móvil">
-        <ul className="install-steps">
-          <li>
-            <strong>iPhone (Safari):</strong> toca Compartir y elige «Añadir a pantalla de inicio».
-          </li>
-          <li>
-            <strong>Android (Chrome):</strong> abre el menú ⋮ y elige «Instalar app» o «Añadir a pantalla de
-            inicio».
-          </li>
-        </ul>
-        <p className="muted small" style={{ marginTop: 8 }}>
-          Se abrirá a pantalla completa, como una app.
-        </p>
-      </TarotCard>
+      <InstallCard />
 
       <TarotCard label="Tus datos">
         <p className="muted small" style={{ marginBottom: 12 }}>
