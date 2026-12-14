@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function WeekDayCard({ entry, isToday, onSelect }: Props) {
-  const { date, day, look } = entry
+  const { date, day, look, luck } = entry
   return (
     <button
       className={`weekday${isToday ? ' weekday--today' : ''}`}
@@ -31,6 +31,9 @@ export function WeekDayCard({ entry, isToday, onSelect }: Props) {
         <ProportionBar parts={look.parts} mini />
         <p className="weekday__sentence">
           {look.parts.map((p) => `${p.tones[0].name} ${p.pct}%`).join(' · ')}
+        </p>
+        <p className="weekday__luck">
+          <span className="luck__dot luck__dot--sm" style={{ background: luck.tone.hex }} aria-hidden="true" /> Suerte: {luck.tone.name}
         </p>
       </div>
     </button>

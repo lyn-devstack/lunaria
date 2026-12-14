@@ -461,6 +461,54 @@ button {
   color: var(--gold);
 }
 
+.luck {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  background: rgba(212, 175, 106, 0.06);
+}
+.luck__dot {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 14px rgba(212, 175, 106, 0.25);
+}
+.luck__dot--sm {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+  box-shadow: none;
+}
+.luck__title {
+  font-size: 0.95rem;
+}
+.luck__title strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+.luck__text,
+.luck__where {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.luck__note {
+  font-size: 0.8rem;
+  color: var(--gold);
+  margin-top: 4px;
+}
+.weekday__luck {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
 .look-help {
   text-align: center;
   font-size: 0.85rem;

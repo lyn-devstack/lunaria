@@ -5,6 +5,7 @@ import { TodayLook } from '../components/today/TodayLook'
 import { YourElement } from '../components/today/YourElement'
 import { MoonPhase } from '../components/layout/MoonPhase'
 import { dayInfo } from '../data/days'
+import { luckyColor } from '../logic/luck'
 import { recommend } from '../logic/recommend'
 import { dayVariant } from '../logic/week'
 import type { Profile } from '../types'
@@ -25,6 +26,7 @@ interface Props {
 export function Today({ profile, picker, onOpenJewelry }: Props) {
   const day = dayInfo(picker.date)
   const look = recommend(profile.element, day.element, dayVariant(picker.date), profile.season)
+  const luck = luckyColor(day, profile.element, look, profile.season)
 
   const title = picker.date.toLocaleDateString('es-ES', {
     weekday: 'long',
@@ -47,7 +49,7 @@ export function Today({ profile, picker, onOpenJewelry }: Props) {
 
       <YourElement element={profile.element} />
       <DayEnergy day={day} season={profile.season} />
-      <TodayLook look={look} />
+      <TodayLook look={look} luck={luck} />
       <AccessoriesPanel day={day} look={look} owned={profile.jewelry} onOpenJewelry={onOpenJewelry} />
     </div>
   )

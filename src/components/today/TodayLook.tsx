@@ -1,5 +1,6 @@
 import { ELEMENT_NAME } from '../../data/elements'
 import { limitText } from '../../logic/recommend'
+import type { LuckyColor } from '../../logic/luck'
 import type { Look, Role } from '../../types'
 import { TarotCard } from '../ui/TarotCard'
 import { ProportionBar } from './ProportionBar'
@@ -14,7 +15,7 @@ const ROLE_HELP: Record<Role, string> = {
 }
 
 /** "Tu look de hoy": la ÚNICA sección que dice qué ponerse. */
-export function TodayLook({ look }: { look: Look }) {
+export function TodayLook({ look, luck }: { look: Look; luck?: LuckyColor }) {
   return (
     <TarotCard label="Tu look de hoy" highlight>
       <p className="look-help">
@@ -56,6 +57,20 @@ export function TodayLook({ look }: { look: Look }) {
         </p>
       )}
       <p className="look-limit">{limitText(look.limit)}</p>
+
+      {luck && (
+        <div className="luck">
+          <span className="luck__dot" style={{ background: luck.tone.hex }} aria-hidden="true" />
+          <div>
+            <p className="luck__title">
+              Tu color de la suerte hoy · <strong>{luck.tone.name}</strong>
+            </p>
+            <p className="luck__text">{luck.meaning}</p>
+            <p className="luck__where">{luck.where}</p>
+            {luck.note && <p className="luck__note">{luck.note}</p>}
+          </div>
+        </div>
+      )}
 
       {look.ideas.length > 0 && (
         <div className="ideas">

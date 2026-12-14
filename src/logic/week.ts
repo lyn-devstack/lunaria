@@ -1,5 +1,6 @@
 import { dayInfo, type DayInfo } from '../data/days'
 import type { Element, Look, SeasonId } from '../types'
+import { luckyColor, type LuckyColor } from './luck'
 import { recommend } from './recommend'
 
 export const startOfDay = (d: Date): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -29,6 +30,7 @@ export interface WeekEntry {
   date: Date
   day: DayInfo
   look: Look
+  luck: LuckyColor
 }
 
 export const weekOf = (d: Date, user: Element, season?: SeasonId): WeekEntry[] => {
@@ -36,6 +38,7 @@ export const weekOf = (d: Date, user: Element, season?: SeasonId): WeekEntry[] =
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i)
     const day = dayInfo(date)
-    return { date, day, look: recommend(user, day.element, dayVariant(date), season) }
+    const look = recommend(user, day.element, dayVariant(date), season)
+    return { date, day, look, luck: luckyColor(day, user, look, season) }
   })
 }
